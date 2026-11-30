@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 410" width="1120" height="410" role="img" aria-label="Auto-linked Obsidian course graph alongside step-card lecture page and zero-spoiler tutorial mode">
+  <defs>
+    <radialGradient id="gPulse" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="1" y="1" width="1118" height="408" rx="16" fill="#0F141D" stroke="#2E3748" stroke-width="1.5"/>
+
+  <g transform="translate(22, 22)">
+    <rect width="454" height="366" rx="12" fill="#141A24" stroke="#2A3342" stroke-width="1.2"/>
+    <text x="18" y="28" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700">Auto-Linked Obsidian Graph</text>
+    <text x="436" y="28" text-anchor="end" fill="#64748B" font-family="'SFMono-Regular', Consolas, monospace" font-size="10.5">refreshes every 60s</text>
+
+    <circle cx="227" cy="108" r="56" fill="url(#gPulse)"/>
+    <g stroke="#7C3AED" stroke-opacity="0.72" stroke-width="1.8">
+      <line x1="227" y1="108" x2="78" y2="200"/>
+      <line x1="227" y1="108" x2="178" y2="206"/>
+      <line x1="227" y1="108" x2="278" y2="206"/>
+    </g>
+    <g stroke="#4ADE80" stroke-opacity="0.7" stroke-width="1.8" stroke-dasharray="4 3">
+      <line x1="227" y1="108" x2="376" y2="174"/>
+      <line x1="376" y1="174" x2="352" y2="238"/>
+      <line x1="376" y1="174" x2="404" y2="238"/>
+    </g>
+    <g stroke="#38BDF8" stroke-width="2.4">
+      <line x1="78" y1="200" x2="178" y2="206"/>
+      <line x1="178" y1="206" x2="278" y2="206"/>
+    </g>
+    <g stroke="#475569" stroke-width="1.4">
+      <line x1="78" y1="200" x2="54" y2="256"/>
+      <line x1="78" y1="200" x2="104" y2="256"/>
+      <line x1="178" y1="206" x2="152" y2="262"/>
+      <line x1="178" y1="206" x2="204" y2="262"/>
+      <line x1="278" y1="206" x2="254" y2="262"/>
+      <line x1="278" y1="206" x2="304" y2="262"/>
+    </g>
+
+    <circle cx="227" cy="108" r="15" fill="#A78BFA" stroke="#F5F3FF" stroke-width="2"/>
+    <text x="227" y="80" text-anchor="middle" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="700">Discrete Maths</text>
+
+    <circle cx="78" cy="200" r="10" fill="#0EA5E9" stroke="#E0F2FE" stroke-width="1.8"/>
+    <text x="78" y="182" text-anchor="middle" fill="#BAE6FD" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600">Lec 1</text>
+
+    <circle cx="178" cy="206" r="16" fill="#38BDF8" fill-opacity="0.22"/>
+    <circle cx="178" cy="206" r="11" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="178" y="185" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700">Lec 2</text>
+
+    <circle cx="278" cy="206" r="10" fill="#0EA5E9" stroke="#E0F2FE" stroke-width="1.8"/>
+    <text x="278" y="187" text-anchor="middle" fill="#BAE6FD" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600">Lec 3</text>
+
+    <circle cx="376" cy="174" r="10" fill="#16A34A" stroke="#DCFCE7" stroke-width="1.8"/>
+    <text x="376" y="154" text-anchor="middle" fill="#86EFAC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700">Tutorials</text>
+    <circle cx="352" cy="238" r="7" fill="#4ADE80"/>
+    <text x="352" y="258" text-anchor="middle" fill="#BBF7D0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10">Tut 1</text>
+    <circle cx="404" cy="238" r="7" fill="#4ADE80"/>
+    <text x="404" y="258" text-anchor="middle" fill="#BBF7D0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10">Tut 2</text>
+
+    <g stroke="#1E293B" stroke-width="1.5">
+      <circle cx="54" cy="256" r="5.5" fill="#CBD5E1"/>
+      <circle cx="104" cy="256" r="5.5" fill="#FBBF24"/>
+      <circle cx="152" cy="262" r="5.5" fill="#CBD5E1"/>
+      <circle cx="204" cy="262" r="5.5" fill="#FBBF24"/>
+      <circle cx="254" cy="262" r="5.5" fill="#CBD5E1"/>
+      <circle cx="304" cy="262" r="5.5" fill="#FBBF24"/>
+    </g>
+
+    <g transform="translate(18, 314)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11">
+      <circle cx="6" cy="-4" r="4.5" fill="#A78BFA"/>
+      <text x="16" y="0" fill="#CBD5E1">Course hub</text>
+      <circle cx="102" cy="-4" r="4.5" fill="#38BDF8"/>
+      <text x="112" y="0" fill="#CBD5E1">Lectures</text>
+      <circle cx="182" cy="-4" r="4.5" fill="#4ADE80"/>
+      <text x="192" y="0" fill="#CBD5E1">Tutorials</text>
+      <circle cx="264" cy="-4" r="4.5" fill="#FBBF24"/>
+      <text x="274" y="0" fill="#FDE68A">Your personal notes</text>
+    </g>
+    <text x="18" y="346" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">Drop any PDF into a folder — links stay tidy across every module.</text>
+  </g>
+
+  <g transform="translate(496, 22)">
+    <rect width="602" height="366" rx="12" fill="#FAF6EE" stroke="#D8CEBC" stroke-width="1.3"/>
+    <rect width="602" height="38" rx="12" fill="#F0E9DC"/>
+    <rect y="26" width="602" height="12" fill="#F0E9DC"/>
+    <circle cx="18" cy="19" r="5" fill="#8A35C0"/>
+    <text x="32" y="23" fill="#12171A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="800">Lecture 10: The Pigeonhole Principle</text>
+    <rect x="466" y="9" width="122" height="20" rx="10" fill="#E9DCB4"/>
+    <text x="527" y="22.5" text-anchor="middle" fill="#6B561B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700">Step-Card Page</text>
+
+    <g transform="translate(18, 52)">
+      <rect width="566" height="186" rx="10" fill="#FFFFFF" stroke="#E4DCCB" stroke-width="1.2"/>
+      <rect width="5" height="186" rx="2" fill="#1A5FC8"/>
+
+      <g transform="translate(20, 14)">
+        <text x="0" y="13" fill="#6B7B82" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700">GENERATED DIAGRAM</text>
+        <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" text-anchor="middle">
+          <rect x="0" y="24" width="38" height="24" rx="5" fill="#DBEAFE" stroke="#1A5FC8" stroke-width="1.4"/>
+          <text x="19" y="40" fill="#1A5FC8">A</text>
+          <rect x="48" y="24" width="38" height="24" rx="5" fill="#DBEAFE" stroke="#1A5FC8" stroke-width="1.4"/>
+          <text x="67" y="40" fill="#1A5FC8">B</text>
+          <rect x="96" y="24" width="38" height="24" rx="5" fill="#DBEAFE" stroke="#1A5FC8" stroke-width="1.4"/>
+          <text x="115" y="40" fill="#1A5FC8">C</text>
+          <rect x="144" y="24" width="38" height="24" rx="5" fill="#FEE2E2" stroke="#C0281F" stroke-width="1.6"/>
+          <text x="163" y="40" fill="#C0281F">D</text>
+        </g>
+        <g stroke="#6B7B82" stroke-width="1.5">
+          <line x1="19" y1="48" x2="26" y2="82"/>
+          <line x1="67" y1="48" x2="92" y2="82"/>
+          <line x1="115" y1="48" x2="156" y2="82"/>
+          <path d="M163 48 C163 66, 174 66, 170 82" fill="none" stroke="#C0281F" stroke-width="1.8" stroke-dasharray="3 2"/>
+        </g>
+        <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+          <rect x="2" y="84" width="52" height="34" rx="6" fill="#F3E8FF" stroke="#8A35C0" stroke-width="1.4"/>
+          <text x="28" y="105" fill="#6B21A8">Box 1</text>
+          <rect x="66" y="84" width="52" height="34" rx="6" fill="#F3E8FF" stroke="#8A35C0" stroke-width="1.4"/>
+          <text x="92" y="105" fill="#6B21A8">Box 2</text>
+          <rect x="130" y="84" width="60" height="34" rx="6" fill="#FEE2E2" stroke="#C0281F" stroke-width="1.6"/>
+          <text x="160" y="105" fill="#991B1B">Box 3 (2!)</text>
+        </g>
+        <text x="0" y="142" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11">4 items into 3 boxes ⇒ collision</text>
+      </g>
+
+      <g transform="translate(232, 16)">
+        <rect width="316" height="34" rx="6" fill="#FEF3C7"/>
+        <text x="12" y="21" fill="#92400E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="800">More items than boxes guarantees an overlap.</text>
+
+        <text x="0" y="56" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">Every concept keeps a consistent colour across</text>
+        <text x="0" y="72" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">the diagram, plain-English card, and slide excerpt.</text>
+
+        <rect x="0" y="86" width="316" height="68" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="10" y="103" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" font-weight="700">ON THE SLIDE (HIGHLIGHTED CROP)</text>
+        <rect x="10" y="112" width="248" height="16" rx="3" fill="#F2B84B" fill-opacity="0.45"/>
+        <text x="14" y="124" fill="#1E293B" font-family="Georgia, serif" font-size="11.5">Theorem: If |A| &gt; |B|, no f : A → B is injective.</text>
+        <text x="14" y="143" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10">Cropped directly from Lecture10.pdf</text>
+      </g>
+    </g>
+
+    <g transform="translate(18, 252)">
+      <rect width="566" height="96" rx="10" fill="#F3EFE6" stroke="#D8CEBC" stroke-width="1.2"/>
+      <text x="16" y="24" fill="#12171A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="800">Tutorial Mode — Zero Spoilers on Load</text>
+      <text x="16" y="43" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">Try the problem cold first, then open progressive hints one at a time:</text>
+
+      <g transform="translate(16, 56)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600">
+        <rect x="0" y="0" width="124" height="26" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+        <text x="12" y="17" fill="#1E293B">▸ Hint 1: Concept</text>
+
+        <rect x="134" y="0" width="124" height="26" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+        <text x="146" y="17" fill="#1E293B">▸ Hint 2: Method</text>
+
+        <rect x="268" y="0" width="126" height="26" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+        <text x="280" y="17" fill="#1E293B">▸ Check Answer</text>
+
+        <rect x="404" y="0" width="130" height="26" rx="6" fill="#DCFCE7" stroke="#86EFAC"/>
+        <text x="416" y="17" fill="#166534">▸ Worked Steps</text>
+      </g>
+    </g>
+  </g>
+</svg>
