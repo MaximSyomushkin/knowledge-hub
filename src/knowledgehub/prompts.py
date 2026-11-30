@@ -64,11 +64,10 @@ def memory_prompt(message: str, today: date, ideas=(), allow_ideas: bool = True,
         "Split several things into several items. text: short, in the user's words, WITHOUT the date or "
         'words like "by friday" / "on the 20th" (the date goes in due).\n'
         'due: the date as YYYY-MM-DD, copied from the calendar above (or worked out the same way for later '
-        'dates), or "" when the message gives no date. Never invent a date. Dates the user writes in numbers are '
-        'day first: "05/10", "5.10" or "05/10/2026" mean 5 October.\n'
+        f'dates). If the message gives no date, assume today ({today.isoformat()}). Dates the user writes in '
+        'numbers are day first: "05/10", "5.10" or "05/10/2026" mean 5 October.\n'
         'time: the time of day as HH:MM in 24-hour form ("2pm" -> "14:00", "9.30am" -> "09:30"), or "" when the '
-        "message gives no time. Keep the time out of text too. A time with no day means today: then due is "
-        "today's date.\n"
+        "message gives no time. Keep the time out of text too.\n"
         'repeat: "" for a one-off. For something that repeats, one of: "every day", "every weekday", '
         '"every week", "every 2 weeks", "every week on Tuesday", "every week on Monday, Thursday", "every month"; '
         "then due is the first date it happens. Keep the repeat words out of text.\n"

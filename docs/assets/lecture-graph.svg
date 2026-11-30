@@ -36,9 +36,8 @@
       <line x1="112" y1="206" x2="72" y2="266"/>
       <line x1="112" y1="206" x2="144" y2="268"/>
 
-      <line x1="250" y1="210" x2="204" y2="270"/>
-      <line x1="250" y1="210" x2="250" y2="278"/>
-      <line x1="250" y1="210" x2="296" y2="270"/>
+      <line x1="250" y1="210" x2="210" y2="270"/>
+      <line x1="250" y1="210" x2="290" y2="270"/>
 
       <line x1="386" y1="210" x2="354" y2="270"/>
       <line x1="386" y1="210" x2="418" y2="270"/>
@@ -73,9 +72,8 @@
       <circle cx="72" cy="266" r="6" fill="#94A3B8"/>
       <circle cx="144" cy="268" r="6" fill="#4ADE80"/>
 
-      <circle cx="204" cy="270" r="6" fill="#94A3B8"/>
-      <circle cx="250" cy="278" r="6" fill="#94A3B8"/>
-      <circle cx="296" cy="270" r="6" fill="#4ADE80"/>
+      <circle cx="210" cy="270" r="6" fill="#94A3B8"/>
+      <circle cx="290" cy="270" r="6" fill="#4ADE80"/>
 
       <circle cx="354" cy="270" r="6" fill="#94A3B8"/>
       <circle cx="418" cy="270" r="6" fill="#4ADE80"/>
@@ -93,7 +91,7 @@
       <text x="123" y="0" fill="#CBD5E1">Lecture chain (auto-linked)</text>
 
       <circle cx="298" cy="-4" r="5" fill="#94A3B8"/>
-      <text x="309" y="0" fill="#CBD5E1">Study / practical sheets</text>
+      <text x="309" y="0" fill="#CBD5E1">Lecture notes (step cards)</text>
 
       <circle cx="468" cy="-4" r="5" fill="#4ADE80"/>
       <text x="479" y="0" fill="#86EFAC">Your *_mynotes.md</text>
@@ -119,7 +117,7 @@
 
       <text x="0" y="136" fill="#C4B5FD">↑ [[.../Intro to Physics|Intro to Physics]]</text>
       <text x="0" y="156" fill="#7DD3FC">← [[.../Lecture 1|Lecture 1]]  ·  [[.../Lecture 3|Lecture 3]] →</text>
-      <text x="0" y="176" fill="#CBD5E1">[[...|Lecture notes]] · [[...|Practical]] · [[...|My notes]]</text>
+      <text x="0" y="176" fill="#CBD5E1">[[...|Lecture notes]] · [[...|My notes]]</text>
 
       <!-- Embedded PDF pill -->
       <rect x="0" y="190" width="456" height="30" rx="6" fill="#11161F" stroke="#30363D" stroke-width="1"/>

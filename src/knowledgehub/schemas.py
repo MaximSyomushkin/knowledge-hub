@@ -12,7 +12,7 @@ MemoryKind = Literal["task", "event", "idea"]
 class MemoryDraft(BaseModel):
     kind: MemoryKind
     text: str
-    due: str = ""  # YYYY-MM-DD, or "" when the message gives no date
+    due: str = ""  # YYYY-MM-DD (defaults to today when empty or omitted)
     time: str = ""  # HH:MM (24-hour), or "" when the message gives no time
     repeat: str = ""  # e.g. "every week on Tuesday", or "" for a one-off
     title: str = ""  # ideas: a short name, e.g. "Plant-watering robot"

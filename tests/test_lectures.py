@@ -222,3 +222,71 @@ def test_my_notes_file_is_linked_last_and_never_rewritten(school):
     assert mine.read_text(encoding="utf-8") == text
     hub = (course / "Lecture 1" / "Lecture 1.md").read_text(encoding="utf-8")
     assert f"[[{BASE}/Lecture 1/Lecture1_practical|Practical]] · [[{BASE}/Lecture 1/Lecture1_mynotes|My notes]]" in hub
+
+
+def test_tutorials_are_linked_in_course_note_and_have_links_qualified(school):
+    cfg, course = school
+    tut1 = course / "Tutorials" / "Tutorial 1"
+    tut2 = course / "Tutorials" / "Tutorial 2"
+    tut1.mkdir(parents=True)
+    tut2.mkdir(parents=True)
+    (tut1 / "Tutorial1.pdf").write_bytes(b"%PDF")
+    (tut1 / "Tutorial1_solutions.pdf").write_bytes(b"%PDF")
+    (tut2 / "Tutorial2.pdf").write_bytes(b"%PDF")
+    for assets in ("_slides", "_figures"):
+        (course / assets / "Tutorial1").mkdir(parents=True)
+        (course / assets / "Tutorial1" / "q1.png").write_bytes(b"PNG")
+    explained = tut1 / "Tutorial1_explained.md"
+    explained.write_text(
+        "---\ncourse: PHYS101 Intro to Physics\ntopic: Vectors & Kinematics\n"
+        'source: "[[Tutorial1_solutions.pdf]]"\n---\n'
+        f"See [[Lecture 1|L1]], ![[Tutorial1.pdf]], and [[{BASE}/Lecture 2/Lecture2_notes|already]].\n",
+        encoding="utf-8",
+    )
+    mine = tut1 / "My tutorial scratch.md"
+    mine.write_text("[[Lecture 1]]\n", encoding="utf-8")
+
+    written = refresh(cfg)
+    assert explained in written and mine not in written
+    assert not any("_slides" in p.as_posix() or "_figures" in p.as_posix() for p in written)
+
+    note = (course / "Intro to Physics.md").read_text(encoding="utf-8")
+    assert (
+        "## Tutorials\n\n"
+        f"- [[{BASE}/Tutorials/Tutorial 1/Tutorial1_explained|Tutorial 1]] — Vectors & Kinematics\n"
+        f"- [[{BASE}/Tutorials/Tutorial 2/Tutorial2.pdf|Tutorial 2]]\n\n"
+        "## My Notes\n"
+    ) in note
+    assert explained.read_text(encoding="utf-8") == (
+        "---\ncourse: PHYS101 Intro to Physics\ntopic: Vectors & Kinematics\n"
+        f'source: "[[{BASE}/Tutorials/Tutorial 1/Tutorial1_solutions.pdf|Tutorial1_solutions.pdf]]"\n---\n'
+        f"See [[{BASE}/Lecture 1/Lecture 1|L1]], ![[{BASE}/Tutorials/Tutorial 1/Tutorial1.pdf]], "
+        f"and [[{BASE}/Lecture 2/Lecture2_notes|already]].\n"
+    )
+    assert mine.read_text(encoding="utf-8") == "[[Lecture 1]]\n"
+    assert refresh(cfg) == []
+
+
+def test_tutorial_only_course_generates_course_note_and_write_guards(school):
+    cfg, _ = school
+    chem = cfg.vault / "ReadWrite/Year-1/Organic-Chemistry"
+    tut1 = chem / "Tutorials" / "Tutorial 1"
+    tut1.mkdir(parents=True)
+    explained = tut1 / "Tutorial1_explained.md"
+    explained.write_text("---\ncourse: CHEM101 Organic Chemistry\ntopic: Bonding\n---\n# T1\n", encoding="utf-8")
+
+    written = refresh(cfg)
+    assert [p.relative_to(chem).as_posix() for p in written if p.is_relative_to(chem)] == ["Organic Chemistry.md"]
+    assert (chem / "Organic Chemistry.md").read_text(encoding="utf-8") == (
+        "---\ncourse: CHEM101 Organic Chemistry\ntype: course\ntags: [course-hub]\ncssclasses: [study]\n---\n\n"
+        "# CHEM101 Organic Chemistry\n\n"
+        "## Tutorials\n\n"
+        "- [[ReadWrite/Year-1/Organic-Chemistry/Tutorials/Tutorial 1/Tutorial1_explained|Tutorial 1]] — Bonding\n\n"
+        "## My Notes\n"
+    )
+    with pytest.raises(PermissionError):
+        _write(cfg, explained, "x")
+    _write(cfg, explained, "x", sheet=True)
+    for bad in (tut1 / "Tutorial1_mynotes.md", tut1 / "Scratch.md"):
+        with pytest.raises(PermissionError):
+            _write(cfg, bad, "x", sheet=True)

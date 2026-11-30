@@ -32,7 +32,7 @@
 
 ## Features
 
-- **Lecture & course hubs** — scans your course folders and maintains `Lecture N.md` (prev/next links, study sheets, embedded PDF) plus `<Course>.md` so every module shows up as a clean chain in Obsidian's graph.
+- **Lecture & course hubs** — scans your course folders and maintains `Lecture N.md` (prev/next links, study sheets, embedded PDF) plus `<Course>.md` (listing every lecture and a `## Tutorials` section) so every module shows up as a clean chain in Obsidian's graph.
 - **Chat & voice capture** — turns natural-language messages in Discord `#memory` or a Telegram DM into [Obsidian Tasks](https://publish.obsidian.md/tasks/) entries (`memory.md`) with dates, times, repeats, and automatic past-due cleanup.
 - **Idea notes** — routes project ideas into standalone Markdown files under `Ideas/`, merges follow-ups into existing ideas, refreshes summaries when idle, and surfaces one *Idea of the Day* in the morning digest.
 - **Scheduled digests & reminders** — deterministic, zero-LLM Hermes cron jobs for morning (`#daily`), weekend, and Sunday (`#weekly`) summaries, plus 15-minute checks for timed items starting within the hour.
@@ -76,7 +76,7 @@
 
 - **Day-first input & display:** Numeric dates like `05/10` parse as 5 October and display as `Fri 09/10/2026`, while `memory.md` stores ISO `📅 YYYY-MM-DD` for Obsidian Tasks.
 - **Times & repeats:** Times are placed before `📅` (`⏰ HH:MM`). Ticking a repeating task spawns its next copy; repeating events stay a single line while digests compute their dates.
-- **Expiry:** Past-due tasks are removed after their due date passes (repeating tasks roll forward to the next occurrence). Undated tasks and events are kept.
+- **Expiry:** Past-due tasks are removed after their due date passes (repeating tasks roll forward to the next occurrence). Tasks and events without a date default to today.
 
 </details>
 
@@ -114,10 +114,11 @@ Because `memory.md` is plain Obsidian Tasks Markdown, [`widgets/`](widgets/READM
   <img src="docs/assets/lecture-graph.svg" alt="Obsidian lecture chain graph and generated Lecture 2.md hub" width="100%"/>
 </p>
 
-Every 60 seconds, `khub watch` scans `school_dirs` for `Lecture N` folders at any depth (e.g. `Week1/Lecture1`, ignoring `_` and `.` folders):
+Every 60 seconds, `khub watch` scans `school_dirs` for `Lecture N` and `Tutorial N` folders at any depth (e.g. `Week1/Lecture1`, `Tutorials/Tutorial 1`, ignoring `_slides`, `_figures`, and `.` folders):
 
-- Keeps `Lecture N.md` linked to its course hub, `prev`/`next` lectures, local study sheets, and embedded PDF.
-- Qualifies bare wikilinks inside generated sheets (`*_notes`, `*_study`, `*_visual`, `*_practical`) to full vault paths so two courses with a `Lecture 1` never collide.
+- Keeps `Lecture N.md` linked to its course hub, `prev`/`next` lectures, local study sheets, and embedded PDF, and lists tutorials under `## Tutorials` on `<Course>.md`.
+- Qualifies bare wikilinks inside generated step-card lecture pages (`*_notes.md`), zero-spoiler tutorial pages (`*_explained.md`), and legacy sheets (`*_study`, `*_visual`, `*_practical`) to full vault paths so two courses with a `Lecture 1` never collide.
+- Pairs with the bundled [`lecture-notes` skill](hermes_plugin/skills/lecture-notes/SKILL.md) and Discord `/browse`: dropping a bare lecture or tutorial PDF after `/browse` automatically instructs Hermes to file it and write `LectureN_notes.md` (`lecture-cards`) or `TutorialN_explained.md` (`tutorial-cards`).
 
 ---
 
@@ -170,7 +171,7 @@ khub watch
 Run `khub watch` as a background service or scheduled task. It refreshes lecture hubs, expires past-due tasks, updates idle idea summaries, and writes a health heartbeat once a minute.
 
 > [!TIP]
-> To wire up Discord/Telegram and scheduled digests, install the Hermes plugin and cron jobs with the scripts in [`scripts/`](scripts/):
+> To wire up Discord/Telegram, scheduled digests, and the `lecture-notes` skill, install the Hermes plugin and cron jobs with the scripts in [`scripts/`](scripts/):
 >
 > ```powershell
 > .\scripts\install_hermes_plugin.ps1
@@ -232,11 +233,14 @@ Agent tools exposed to Hermes: `khub_memory` and `pick_folder`.
 ```text
 knowledge-hub/
 ├── src/knowledgehub/      # Core CLI, vault sync, memory/ideas parsers, digests & watcher
-├── hermes_plugin/         # Hermes Agent plugin (Discord/Telegram handlers, folder picker, cron wrappers)
+├── hermes_plugin/
+│   ├── knowledge_hub/     # Hermes Agent plugin (Discord/Telegram handlers, folder picker)
+│   ├── skills/            # Bundled lecture-notes skill (lecture-cards & tutorial-cards)
+│   └── cron/              # No-LLM digest and reminder wrappers
 ├── widgets/
 │   ├── rainmeter/         # Windows desktop Lua skin + UTF-16 build script
 │   └── android/           # Zero-dependency Kotlin Android home-screen widget
-├── scripts/               # PowerShell installers for Hermes plugin & cron jobs
+├── scripts/               # PowerShell installers for Hermes plugin, skill & cron jobs
 ├── tests/                 # Offline pytest suite (fake LLM client)
 └── docs/assets/           # SVG diagrams & previews
 ```
@@ -248,11 +252,17 @@ knowledge-hub/
 <vault>/
 └── ReadWrite/
     ├── <year>/<Course>/
-    │   ├── <Course>.md                  # generated course hub
-    │   └── Lecture N/
-    │       ├── Lecture N.md             # generated lecture hub (## My Notes preserved)
-    │       ├── LectureN.pdf             # your slides (untouched)
-    │       └── LectureN_mynotes.md      # your personal notes (untouched)
+    │   ├── <Course>.md                  # generated course hub (lectures + ## Tutorials)
+    │   ├── Lecture N/
+    │   │   ├── Lecture N.md             # generated lecture hub (## My Notes preserved)
+    │   │   ├── LectureN.pdf             # your slides (untouched)
+    │   │   ├── LectureN_notes.md        # step-card lecture notes (links qualified)
+    │   │   └── LectureN_mynotes.md      # your personal notes (untouched)
+    │   └── Tutorials/
+    │       └── Tutorial N/
+    │           ├── TutorialN.pdf        # problem sheet (untouched)
+    │           ├── TutorialN_solutions.pdf
+    │           └── TutorialN_explained.md  # zero-spoiler walkthrough (links qualified)
     ├── Memory/
     │   ├── memory.md                    # Obsidian Tasks & events
     │   └── .state/                      # watcher heartbeat & reminder log
@@ -267,7 +277,7 @@ knowledge-hub/
 ## Testing
 
 ```bash
-pytest              # 246 offline unit tests (fake LLM)
+pytest              # 248 offline unit tests (fake LLM)
 pytest -m server    # live OpenAI-compatible server smoke test
 ```
 

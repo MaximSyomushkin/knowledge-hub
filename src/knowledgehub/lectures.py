@@ -1,24 +1,27 @@
-"""Lecture notes: one `Lecture N.md` per lecture folder, linking that lecture's sheets and its neighbours.
+"""Lecture and tutorial hubs: one `Lecture N.md` per lecture folder, plus `<Course>.md` linking lectures & tutorials.
 
 `<school dir>/<Course>/.../Lecture N/Lecture N.md` gets: the previous and next lecture, a line of links to every
-other note in the folder (study guide, visual notes, practical first), and the lecture PDF embedded. Links use
-full vault paths with a short label, because every course has its own "Lecture 1". Whatever is under
-`## My Notes` is kept; the rest is regenerated, and a file is only written when its text would change.
+other note in the folder (`*_notes` first, plus legacy `_study`/`_visual`/`_practical`), and the lecture PDF
+embedded. Links use full vault paths with a short label, because every course has its own "Lecture 1". Whatever is
+under `## My Notes` is kept; the rest is regenerated, and a file is only written when its text would change.
 
-The sheets next to it (study guide, visual notes, practical) get the same treatment for their own links: a bare
-`[[Lecture 1]]` or `![[Lecture1.pdf]]` that names exactly one file of the course is given its full path, so it
-keeps pointing at this course once another course has a "Lecture 1" too. Lecture and course notes carry
-`cssclasses: [study]` for the vault's `study.css` snippet.
+Generated study pages (`*_notes`, legacy `*_study`/`*_visual`/`*_practical`) and explained tutorial sheets
+(`Tutorials/Tutorial N/*_explained.md`) get the same treatment for their own links: a bare `[[Lecture 1]]` or
+`![[Lecture1.pdf]]` that names exactly one file of the course is given its full path, so it keeps pointing at this
+course once another course has a "Lecture 1" too. Lecture and course notes carry `cssclasses: [study]` for the
+vault's `study.css` snippet.
 
-Only notes directly inside a `Lecture N` folder are written: the hub itself and the generated sheets
-(`*_notes`, `*_study`, `*_visual`, `*_practical`). The user's own notes, `*_mynotes.md` included, are never touched.
+Only generated hub/sheet files are ever written (`Lecture N.md`, `<Course>.md`, lecture `*_notes`/`*_study`/`*_visual`/
+`*_practical`, and tutorial `*_explained.md`). The user's own notes, `*_mynotes.md` included, are never touched.
 
 A lecture folder is any `Lecture N` or `LectureN` folder under the course, at any depth (`Week1/Lecture1`);
-lectures chain by number across those subfolders.
+lectures chain by number across those subfolders. A tutorial folder is any `Tutorial N` or `TutorialN` folder
+under the course (for example `Tutorials/Tutorial 1/`).
 
-Each course with lectures also gets a course note, `<Course>/<Course name>.md` (e.g. "Intro to Physics.md"):
-the subject's node in the graph, listing every lecture; each lecture note links back up to it. A note of the
-user's with that name, without `type: course`, is left alone.
+Each course with lectures or tutorials also gets a course note, `<Course>/<Course name>.md` (e.g.
+"Intro to Physics.md"): the subject's node in the graph, listing every lecture and (when present) a `## Tutorials`
+section; each lecture note links back up to it. A note of the user's with that name, without `type: course`, is
+left alone.
 """
 
 from __future__ import annotations
@@ -34,8 +37,10 @@ from .names import course_name, course_note_name
 
 
 FOLDER = re.compile(r"^Lecture ?(\d+)$", re.IGNORECASE)
+TUTORIAL_FOLDER = re.compile(r"^Tutorial ?(\d+)$", re.IGNORECASE)
 SHEETS = (("_notes", "Lecture notes"), ("_study", "Study guide"), ("_visual", "Visual notes"), ("_practical", "Practical"),
           ("_mynotes", "My notes"))
+EXPLAINED_SUFFIX = "_explained"
 # The user's own notes per lecture: linked from the hub, never rewritten.
 MY_NOTES_SUFFIX = "_mynotes"
 _MY_NOTES = "## My Notes"
@@ -126,22 +131,42 @@ def _note(meta: dict, parts: list[str], notes: str) -> str:
     return text + (f"\n{notes}\n" if notes else "")
 
 
-def render_course(cfg: Config, course: Path, lectures: list[tuple[Path, dict]], existing: str) -> str | None:
-    """The course note: one line per lecture note (with its topic). None when a note of the user's already has
-    the name (it has no `type: course`), so it is never overwritten."""
+def _tutorial_entry(folder: Path) -> tuple[Path | None, dict]:
+    """Preferred target file (`*_explained.md`, else first `.md`, else `.pdf`) and metadata for a tutorial folder."""
+    files = sorted((p for p in folder.iterdir() if p.is_file()), key=lambda p: p.name.casefold())
+    mds = [p for p in files if p.suffix.lower() == ".md"]
+    explained = [p for p in mds if p.stem.casefold().endswith(EXPLAINED_SUFFIX)]
+    pdfs = [p for p in files if p.suffix.lower() == ".pdf"]
+    target = (explained or mds or pdfs or [None])[0]
+    meta = _sheet_meta(explained + [p for p in mds if p not in explained])
+    return target, meta
+
+
+def render_course(cfg: Config, course: Path, lectures: list[tuple[Path, dict]], existing: str,
+                  tutorials: list[tuple[int, Path, dict]] = ()) -> str | None:
+    """The course note: one line per lecture note (and `## Tutorials` when present). None when a note of the
+    user's already has the name (it has no `type: course`), so it is never overwritten."""
     meta, body = _frontmatter(existing.replace("\r\n", "\n"))
     if existing.strip() and meta.get("type") != "course":
         return None
     name = course_name(course.name)
-    # The full module name from the lecture notes ("PHYS101 Intro to Physics"), else the folder's.
-    full = next((str(m["course"]) for _, m in lectures if m.get("course") and m["course"] != name), name)
+    # The full module name from the lecture/tutorial sheets ("PHYS101 Intro to Physics"), else the folder's.
+    full = (next((str(m["course"]) for _, m in lectures if m.get("course") and m["course"] != name), "")
+            or next((str(m["course"]) for _, _, m in tutorials if m.get("course") and m["course"] != name), name))
     meta = {"course": meta.get("course") or full, "type": "course", "tags": meta.get("tags") or ["course-hub"],
             "cssclasses": meta.get("cssclasses") or [CSS_CLASS],
             **{k: v for k, v in meta.items() if k not in ("course", "type", "tags", "cssclasses")}}
     notes = body[body.index(_MY_NOTES) + len(_MY_NOTES):].strip("\n") if _MY_NOTES in body else ""
     items = "\n".join(f"- {_link(cfg, hub, hub.stem)}" + (f" — {m['topic']}" if m.get("topic") else "")
                       for hub, m in lectures)
-    return _note(meta, [f"# {meta['course']}", items], notes)
+    tut_items = "\n".join(f"- {_link(cfg, target, f'Tutorial {number}')}" + (f" — {m['topic']}" if m.get("topic") else "")
+                          for number, target, m in tutorials)
+    parts = [f"# {meta['course']}"]
+    if items:
+        parts.append(items)
+    if tut_items:
+        parts.append(f"## Tutorials\n\n{tut_items}")
+    return _note(meta, parts, notes)
 
 
 def _generated_sheet(path: Path) -> bool:
@@ -150,17 +175,24 @@ def _generated_sheet(path: Path) -> bool:
                                                  if suffix != MY_NOTES_SUFFIX)
 
 
+def _generated_tutorial_sheet(path: Path) -> bool:
+    return path.suffix.lower() == ".md" and path.stem.casefold().endswith(EXPLAINED_SUFFIX)
+
+
 def _write(cfg: Config, path: Path, text: str, *, sheet: bool = False) -> None:
-    """Atomic write, refused anywhere but a note directly in a `Lecture N` folder under a school dir:
-    `Lecture N.md` itself, or (with `sheet`) a generated sheet, e.g. `Lecture6_study.md`; or a course note,
+    """Atomic write, refused anywhere but a note directly in a `Lecture N` or `Tutorial N` folder under a school dir:
+    `Lecture N.md` itself, (with `sheet`) a generated lecture sheet or `TutorialN_explained.md`, or a course note
     `<Course>/<Course name>.md` right below a school dir."""
     roots = [(cfg.vault / school).resolve() for school in cfg.school_dirs]
     resolved = path.resolve()
+    in_school = any(resolved.is_relative_to(root) for root in roots)
     course_note = resolved.parent.parent in roots and resolved.name == course_note_name(resolved.parent.name)
     match = FOLDER.match(resolved.parent.name)
     allowed = sheet and _generated_sheet(resolved) or match and resolved.name == f"Lecture {match.group(1)}.md"
-    lecture_note = any(resolved.is_relative_to(root) for root in roots) and match and allowed
-    if not (course_note or lecture_note):
+    lecture_note = in_school and match and allowed
+    tut_match = TUTORIAL_FOLDER.match(resolved.parent.name)
+    tutorial_sheet = in_school and tut_match and sheet and _generated_tutorial_sheet(resolved)
+    if not (course_note or lecture_note or tutorial_sheet):
         raise PermissionError(f"not a lecture note this tool may write: {path}")
     tmp = resolved.with_name(resolved.name + ".tmp")
     with open(tmp, "w", encoding="utf-8", newline="\n") as handle:
@@ -200,24 +232,49 @@ def qualify_links(cfg: Config, text: str, files: dict[str, list[Path]]) -> str:
     return _WIKILINK.sub(fix, text)
 
 
-def lecture_folders(course: Path) -> list[tuple[int, Path]]:
-    """Every lecture folder under a course, at any depth, by lecture number. Hidden folders and asset folders
-    (`_slides/Lecture3`, `_figures/Lecture3`) are skipped."""
+def _numbered_folders(course: Path, pattern: re.Pattern) -> list[tuple[int, Path]]:
     found = [(int(m.group(1)), path) for path in course.rglob("*")
-             if path.is_dir() and (m := FOLDER.match(path.name))
+             if path.is_dir() and (m := pattern.match(path.name))
              and not any(part.startswith((".", "_")) for part in path.relative_to(course).parts)]
     return sorted(found, key=lambda item: (item[0], item[1].as_posix().casefold()))
 
 
+def lecture_folders(course: Path) -> list[tuple[int, Path]]:
+    """Every lecture folder under a course, at any depth, by lecture number. Hidden folders and asset folders
+    (`_slides/Lecture3`, `_figures/Lecture3`) are skipped."""
+    return _numbered_folders(course, FOLDER)
+
+
+def tutorial_folders(course: Path) -> list[tuple[int, Path]]:
+    """Every tutorial folder under a course, at any depth, by tutorial number. Hidden and asset folders skipped."""
+    return _numbered_folders(course, TUTORIAL_FOLDER)
+
+
+def _qualify_sheets(cfg: Config, folders: list[tuple[int, Path]], files: dict[str, list[Path]],
+                    predicate) -> list[Path]:
+    written: list[Path] = []
+    for _, folder in folders:
+        for sheet in sorted(folder.glob("*.md")):
+            if not predicate(sheet):
+                continue
+            old = sheet.read_text(encoding="utf-8").replace("\r\n", "\n")
+            new = qualify_links(cfg, old, files)
+            if new != old:
+                _write(cfg, sheet, new, sheet=True)
+                written.append(sheet)
+    return written
+
+
 def refresh(cfg: Config) -> list[Path]:
-    """Create or update every lecture note and course note, and give bare links in the lecture's sheets full
-    paths; returns the files written."""
+    """Create or update every lecture note and course note, and give bare links in generated sheets full paths;
+    returns the files written."""
     written: list[Path] = []
     for school in cfg.school_dirs:
         root = cfg.vault / school
         courses = sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
         for course in courses:
             lectures = lecture_folders(course)
+            tutorials = tutorial_folders(course)
             hubs = [folder / f"Lecture {number}.md" for number, folder in lectures]
             rendered: list[tuple[Path, dict]] = []
             for index, (number, folder) in enumerate(lectures):
@@ -229,21 +286,20 @@ def refresh(cfg: Config) -> list[Path]:
                 if text != existing.replace("\r\n", "\n"):
                     _write(cfg, hub, text)
                     written.append(hub)
-            if lectures:
+            rendered_tutorials: list[tuple[int, Path, dict]] = []
+            for number, folder in tutorials:
+                target, meta = _tutorial_entry(folder)
+                if target is not None:
+                    rendered_tutorials.append((number, target, meta))
+            if lectures or rendered_tutorials:
                 note = course / course_note_name(course.name)
                 existing = note.read_text(encoding="utf-8") if note.exists() else ""
-                text = render_course(cfg, course, rendered, existing)
+                text = render_course(cfg, course, rendered, existing, rendered_tutorials)
                 if text is not None and text != existing.replace("\r\n", "\n"):
                     _write(cfg, note, text)
                     written.append(note)
-            files = course_files(course) if lectures else {}
-            for _, folder in lectures:
-                for sheet in sorted(folder.glob("*.md")):
-                    if not _generated_sheet(sheet):
-                        continue  # the lecture note itself, or a note of the user's
-                    old = sheet.read_text(encoding="utf-8").replace("\r\n", "\n")
-                    new = qualify_links(cfg, old, files)
-                    if new != old:
-                        _write(cfg, sheet, new, sheet=True)
-                        written.append(sheet)
+            if lectures or tutorials:
+                files = course_files(course)
+                written.extend(_qualify_sheets(cfg, lectures, files, _generated_sheet))
+                written.extend(_qualify_sheets(cfg, tutorials, files, _generated_tutorial_sheet))
     return written

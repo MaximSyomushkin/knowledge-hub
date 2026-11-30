@@ -134,6 +134,7 @@ def test_forget_removes_only_that_line():
 def test_memory_prompt_has_today_a_month_calendar_and_a_worked_example():
     prompt = memory_prompt("finish the lab by friday", TODAY)
     assert "Sunday 2026-10-04" in prompt
+    assert "assume today (2026-10-04)" in prompt
     assert "Fri 2026-10-09" in prompt and "Wed 2026-11-04" in prompt
     assert "2026-11-05" not in prompt
     # the example's dates are real dates relative to today: tomorrow, and the next 20th
@@ -156,8 +157,8 @@ def test_clean_drafts_validates_dates_and_kinds():
     ]
     items = clean_drafts(drafts, TODAY)
     assert [(i.kind, i.text[:12], i.due) for i in items] == [
-        ("task", "Finish lab", "2026-10-09"), ("task", "Call mum", None),
-        ("task", "Concert", None), ("event", "Exam", "2026-10-20"), ("task", "x" * 12, None)]
+        ("task", "Finish lab", "2026-10-09"), ("task", "Call mum", "2026-10-04"),
+        ("event", "Concert", "2026-10-04"), ("event", "Exam", "2026-10-20"), ("task", "x" * 12, "2026-10-04")]
     assert all(i.added == "2026-10-04" for i in items)
     assert len(items[-1].text) == 200
 
@@ -211,11 +212,12 @@ def test_clock_time(raw, expected):
     assert clock_time(raw) == expected
 
 
-def test_clean_drafts_keeps_a_time_only_with_a_date():
+def test_clean_drafts_defaults_undated_timed_items_to_today():
     items = clean_drafts([MemoryDraft(kind="event", text="Exam", due="2026-10-20", time="9:30am"),
                           MemoryDraft(kind="task", text="Call", due="", time="14:00"),
                           MemoryDraft(kind="task", text="Gym", due="", time="07:00")], TODAY)
-    assert [(i.text, i.time) for i in items] == [("Exam", "09:30"), ("Call", None), ("Gym", None)]
+    assert [(i.text, i.due, i.time) for i in items] == [
+        ("Exam", "2026-10-20", "09:30"), ("Call", "2026-10-04", "14:00"), ("Gym", "2026-10-04", "07:00")]
 
 
 def test_list_items_puts_timed_items_first_within_a_day():

@@ -231,4 +231,10 @@ def test_files_after_browse_just_carry_the_folder(tmp_path):
     typed = browse_then(tmp_path, COURSE, pdf_message(tmp_path, "doc_0123456789ab_x.pdf", text="summarise this"))
     assert typed["text"] == f"summarise this\n\n[Folder the user picked with /browse: {COURSE}]"
     bare = browse_then(tmp_path, COURSE, pdf_message(tmp_path, "doc_0123456789ab_slides.pdf"))
-    assert bare["text"] == f"[Folder the user picked with /browse: {COURSE}]"
+    assert bare["text"].endswith(f"[Folder the user picked with /browse: {COURSE}]")
+    assert "LectureN_notes.md" in bare["text"] and "lecture-cards" in bare["text"]
+    tut_by_file = browse_then(tmp_path, COURSE, pdf_message(tmp_path, "doc_0123456789ab_Tutorial9.pdf"))
+    assert tut_by_file["text"].endswith(f"[Folder the user picked with /browse: {COURSE}]")
+    assert "TutorialN_explained.md" in tut_by_file["text"] and "tutorial-cards" in tut_by_file["text"]
+    tut_by_folder = browse_then(tmp_path, f"{COURSE}/Tutorials", pdf_message(tmp_path, "doc_0123456789ab_sheet.pdf"))
+    assert "TutorialN_explained.md" in tut_by_folder["text"] and "tutorial-cards" in tut_by_folder["text"]

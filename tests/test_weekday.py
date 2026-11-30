@@ -61,5 +61,5 @@ def test_add_from_message_leaves_undated_and_repeating_items():
     undated, repeating = _add("gym on monday, buy milk",
                               MemoryDraft(kind="task", text="Buy milk", due=""),
                               MemoryDraft(kind="event", text="Gym", due="2026-11-10", repeat="every week"))
-    assert undated.due is None
+    assert undated.due == TUESDAY.isoformat()
     assert repeating.due == "2026-11-10"

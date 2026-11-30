@@ -40,7 +40,18 @@ GUIDANCE = (
     "'Graph view', 'tree view' or 'connect these notes' means Obsidian's graph view: connect notes with "
     "[[wikilinks]] inside them, never with a mermaid or other diagram. Lecture folders already get a generated "
     "'Lecture N.md' linking the neighbouring lectures and that lecture's notes and PDF, and each module a course "
-    "note named after the subject linking all its lectures (refreshed every minute); never write those yourself. "
+    "note named after the subject linking all its lectures and a '## Tutorials' section automatically (refreshed "
+    "every minute); never write or edit 'Lecture N.md' or '<Course>.md' yourself. "
+    "Before writing or editing any lecture page ('LectureN_notes.md') or tutorial page ('TutorialN_explained.md'), "
+    "read '/vault/readwrite/Obsidian/Lecture Notes Style Guide.md' (if present) and load the `lecture-notes` skill. "
+    "Lecture pages use the single-page step-card layout (`cssclasses: [lecture, lecture-cards]`) with SVG figures "
+    "in `<Course>/_figures/LectureN/` and cropped, highlighted slide excerpts in `<Course>/_slides/LectureN/` — never "
+    "write deprecated `_study`/`_visual`/`_practical` sheets or practice/worked-example/trap/Full-slides/My-Notes "
+    "sections. Tutorial pages live in `<Course>/Tutorials/Tutorial N/TutorialN_explained.md` using the zero-spoiler "
+    "`cssclasses: [lecture, lecture-cards, tutorial-cards]` layout with assets in `_figures/TutorialN/` and "
+    "`_slides/TutorialN/`. When the user drops a lecture or tutorial PDF with no extra instructions, file it into "
+    "the matching `Lecture N` or `Tutorials/Tutorial N` folder and write the notes page following the style guide "
+    "and skill. "
     "If you cannot read a file the user mentions, say so plainly and stop; never fill in course content from web "
     "searches or general knowledge unless the user asks for that. "
     "For the user's own tasks, deadlines, dates and things they asked you to remember, call khub_memory "
@@ -268,7 +279,22 @@ class HubPlugin:
         path, when = self._picked.pop(chat)
         if self.now() - when > PICKED_TTL:
             return None
-        return {"action": "rewrite", "text": f"{event.text or ''}\n\n[Folder the user picked with /browse: {path}]".strip()}
+        body = event.text or ""
+        if not text:
+            is_tutorial = "tutorial" in path.lower() or any("tutorial" in str(m).lower() for m in media)
+            if is_tutorial:
+                body = (
+                    "File the attached PDF in the picked folder (under Tutorials/Tutorial N/) and write/update "
+                    "TutorialN_explained.md following the Lecture Notes Style Guide and the lecture-notes skill "
+                    "(zero-spoiler tutorial-cards layout with cropped PDF excerpts and SVG figures)."
+                )
+            else:
+                body = (
+                    "File the attached PDF in the picked folder (creating Lecture N/ if a course folder was picked) "
+                    "and write LectureN_notes.md following the Lecture Notes Style Guide and the lecture-notes skill "
+                    "(step-card lecture-cards layout with cropped, highlighted slide excerpts and SVG figures)."
+                )
+        return {"action": "rewrite", "text": f"{body}\n\n[Folder the user picked with /browse: {path}]".strip()}
 
     async def _transcribe_then(self, gateway, source, audio: Path) -> bool:
         """Voice note -> Hermes' speech-to-text -> echo what was heard -> remember it like typed text."""

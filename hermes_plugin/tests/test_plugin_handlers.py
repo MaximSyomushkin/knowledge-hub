@@ -275,6 +275,8 @@ def test_pre_llm_call_adds_vault_guidance(tmp_path):
     context = make_plugin(tmp_path, FakeRunner()).pre_llm_call(platform="discord", user_message="hi")
     assert "pick_folder" in context and "khub_memory" in context and "/remember" in context
     assert "say so" in context.lower() and "DD/MM/YYYY" in context
+    for expected in ("Lecture Notes Style Guide.md", "lecture-notes", "lecture-cards", "tutorial-cards"):
+        assert expected in context
 
 
 def test_register_wires_everything(monkeypatch):

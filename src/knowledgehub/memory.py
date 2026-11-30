@@ -344,9 +344,9 @@ def _iso(value: str) -> str | None:
 
 
 def clean_drafts(drafts: list[MemoryDraft], today: date) -> list[Item]:
-    """LLM drafts -> items: trimmed and capped text, only real ISO dates, an event without a
-    valid date kept as a task (a dateless event is just something to do). A repeat rule is kept only when it
-    parses (canonical Tasks wording); without a date it starts on its first day from today."""
+    """LLM drafts -> items: trimmed and capped text, only real ISO dates (defaulting to today when the
+    message gives no date). A repeat rule is kept only when it parses (canonical Tasks wording); without a
+    date it starts on its first day from today."""
     items = []
     for draft in drafts:
         if draft.kind not in KINDS:
@@ -359,10 +359,11 @@ def clean_drafts(drafts: list[MemoryDraft], today: date) -> list[Item]:
         if rule is not None and due is None:
             first = rule.first_on_or_after(today, today)
             due = first.isoformat() if first else None
-        kind = "task" if draft.kind == "event" and due is None else draft.kind
-        time = clock_time(draft.time) if due else None  # a time without a date is too vague to keep
-        items.append(Item(kind, text, due=due, added=today.isoformat(), time=time,
-                          repeat=rule.render() if rule and due else None))
+        if due is None:
+            due = today.isoformat()
+        time = clock_time(draft.time)
+        items.append(Item(draft.kind, text, due=due, added=today.isoformat(), time=time,
+                          repeat=rule.render() if rule else None))
     return items
 
 
@@ -396,7 +397,10 @@ def _fix_weekday(items: list[Item], message: str, today: date) -> None:
         return
     day, week_later_ok = found
     allowed = {day.isoformat(), (day + timedelta(days=7)).isoformat()} if week_later_ok else {day.isoformat()}
+    now = today.isoformat()
     for item in items:
+        if len(items) > 1 and item.due == now:
+            continue
         if item.due and not item.repeat and item.due not in allowed:
             item.due = day.isoformat()
 
